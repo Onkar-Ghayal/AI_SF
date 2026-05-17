@@ -1,0 +1,22 @@
+👇Full stack 
+
+
+cd Downloads
+
+chmod 600 fustack_key.pem
+
+ssh -i fustack_key.pem azureuser@20.204.8.76
+
+ls
+
+cd LP2
+
+cd event_mern_app
+
+sudo bash setup.sh
+
+sudo bash run.sh
+
+Ctrl + c
+
+mongosh (for database)

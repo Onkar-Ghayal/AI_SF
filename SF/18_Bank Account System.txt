@@ -1,0 +1,315 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login with Developer Edition account.
+
+PART 2 — CREATE CUSTOM OBJECT
+STEP 1 — OPEN SETUP
+Click ⚙️
+Click:
+Setup
+STEP 2 — OPEN OBJECT MANAGER
+
+Search:
+
+Object Manager
+STEP 3 — CREATE CUSTOM OBJECT
+
+Click:
+
+Create → Custom Object
+
+Fill:
+
+Field	Value
+Label	Customer
+Plural Label	Customers
+Object Name	Customer
+Record Name	Customer Name
+Data Type	Text
+
+Tick:
+✅ Allow Reports
+✅ Allow Activities
+
+Click:
+
+Save
+
+Salesforce creates:
+
+Customer__c
+PART 3 — CREATE FIELDS
+
+Go to:
+
+Customer → Fields & Relationships → New
+FIELD 1 — Customer ID
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Customer ID
+Length	10
+Decimal Places	0
+
+Save.
+
+FIELD 2 — Email
+
+Select:
+
+Email
+
+Field Label:
+
+Email
+
+Save.
+
+FIELD 3 — Birth Date
+
+Select:
+
+Date
+
+Field Label:
+
+Birth Date
+
+Save.
+
+FIELD 4 — Department
+
+Select:
+
+Text
+
+Fill:
+
+Property	Value
+Field Label	Department
+Length	100
+
+Save.
+
+IMPORTANT NOTE
+
+Customer Name already exists automatically as:
+
+Name
+PART 4 — VERIFY API NAMES
+Field	API Name
+Customer Name	Name
+Customer ID	Customer_ID__c
+Email	Email__c
+Birth Date	Birth_Date__c
+Department	Department__c
+PART 5 — CREATE APEX CLASS
+STEP 1 — OPEN DEVELOPER CONSOLE
+
+Click:
+
+Gear Icon → Developer Console
+STEP 2 — CREATE CLASS
+
+Go to:
+
+File → New → Apex Class
+
+Class Name:
+
+BankAccountSystem
+
+Click:
+
+OK
+STEP 3 — PASTE THIS CODE
+public class BankAccountSystem {
+
+    // -----------------------------------------
+    // ADD CUSTOMER
+    // -----------------------------------------
+    public static void addCustomer(
+        Integer customerId,
+        String customerName,
+        String email,
+        Date birthDate,
+        String department
+    ) {
+
+        // Create customer object
+        Customer__c c = new Customer__c();
+
+        // Assign values
+        c.Customer_ID__c = customerId;
+        c.Name = customerName;
+        c.Email__c = email;
+        c.Birth_Date__c = birthDate;
+        c.Department__c = department;
+
+        // Insert record
+        insert c;
+
+        System.debug('Customer Added Successfully');
+    }
+
+    // -----------------------------------------
+    // VIEW CUSTOMERS
+    // -----------------------------------------
+    public static void viewCustomers() {
+
+        // Fetch customer records
+        List<Customer__c> customerList = [
+
+            SELECT Id,
+                   Name,
+                   Customer_ID__c,
+                   Email__c,
+                   Birth_Date__c,
+                   Department__c
+
+            FROM Customer__c
+        ];
+
+        System.debug('===== CUSTOMER RECORDS =====');
+
+        // Display records
+        for(Customer__c c : customerList) {
+
+            System.debug(
+                'Customer ID: ' + c.Customer_ID__c +
+                ' | Name: ' + c.Name +
+                ' | Email: ' + c.Email__c +
+                ' | Birth Date: ' + c.Birth_Date__c +
+                ' | Department: ' + c.Department__c
+            );
+        }
+    }
+
+    // -----------------------------------------
+    // UPDATE CUSTOMER
+    // -----------------------------------------
+    public static void updateCustomer(
+        Integer customerId,
+        String newDepartment
+    ) {
+
+        // Find customer
+        Customer__c c = [
+
+            SELECT Id,
+                   Department__c
+
+            FROM Customer__c
+
+            WHERE Customer_ID__c = :customerId
+
+            LIMIT 1
+        ];
+
+        // Update department
+        c.Department__c = newDepartment;
+
+        // Save changes
+        update c;
+
+        System.debug('Customer Updated Successfully');
+    }
+
+    // -----------------------------------------
+    // DELETE CUSTOMER
+    // -----------------------------------------
+    public static void deleteCustomer(Integer customerId) {
+
+        // Find customer
+        Customer__c c = [
+
+            SELECT Id
+
+            FROM Customer__c
+
+            WHERE Customer_ID__c = :customerId
+
+            LIMIT 1
+        ];
+
+        // Delete record
+        delete c;
+
+        System.debug('Customer Deleted Successfully');
+    }
+}
+STEP 4 — SAVE CLASS
+
+Press:
+
+Ctrl + S
+
+or click:
+
+Save
+PART 6 — RUN PROGRAM
+STEP 1 — OPEN EXECUTE ANONYMOUS WINDOW
+
+Go to:
+
+Debug → Open Execute Anonymous Window
+
+Shortcut:
+
+Ctrl + E
+OPTION 1 — ADD CUSTOMER
+
+Paste:
+
+BankAccountSystem.addCustomer(
+    101,
+    'Rahul Sharma',
+    'rahul@gmail.com',
+    Date.newInstance(2000,5,10),
+    'Finance'
+);
+
+Click:
+
+Execute
+OPTION 2 — VIEW CUSTOMERS
+
+Paste:
+
+BankAccountSystem.viewCustomers();
+
+Execute.
+
+Open:
+
+Logs
+
+You will see customer records.
+
+OPTION 3 — UPDATE CUSTOMER
+
+Paste:
+
+BankAccountSystem.updateCustomer(
+    101,
+    'HR'
+);
+
+Execute.
+
+OPTION 4 — DELETE CUSTOMER
+
+Paste:
+
+BankAccountSystem.deleteCustomer(101);
+
+Execute.

@@ -1,0 +1,23 @@
+👇 Static
+
+
+cd Downloads
+
+chmod 600 fustack_key.pem
+
+ssh -i fustack_key.pem azureuser@20.204.8.76
+
+sudo apt update
+
+sudo apt install apache2 -y
+
+cd /var/www/html
+
+sudo nano index.html
+
+Ctrl + o
+Enter
+Ctrl + x
+
+
+Ctrl + k hold for deleting index.html file content

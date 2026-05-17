@@ -1,0 +1,445 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login with Developer Edition account.
+
+PART 2 — CREATE CUSTOM OBJECT
+STEP 1 — OPEN SETUP
+Click ⚙️
+Click:
+Setup
+STEP 2 — OPEN OBJECT MANAGER
+
+Search:
+
+Object Manager
+
+Open it.
+
+STEP 3 — CREATE CUSTOM OBJECT
+
+Click:
+
+Create → Custom Object
+
+Fill:
+
+Field	Value
+Label	Student
+Plural Label	Students
+Object Name	Student
+Record Name	Student Name
+Data Type	Text
+
+Tick:
+✅ Allow Reports
+✅ Allow Activities
+
+Click:
+
+Save
+
+Salesforce creates:
+
+Student__c
+PART 3 — CREATE FIELDS
+
+Go to:
+
+Student → Fields & Relationships → New
+FIELD 1 — Roll No
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Roll No
+Length	5
+Decimal Places	0
+
+Save.
+
+FIELD 2 — Class
+
+Select:
+
+Text
+
+Fill:
+
+Property	Value
+Field Label	Class
+Length	50
+
+Save.
+
+FIELD 3 — Mobile No
+
+Select:
+
+Phone
+
+Field Label:
+
+Mobile No
+
+Save.
+
+IMPORTANT NOTE
+
+Student Name already exists automatically as:
+
+Name
+PART 4 — VERIFY API NAMES
+
+Your fields should be:
+
+Field	API Name
+Student Name	Name
+Roll No	Roll_No__c
+Class	Class__c
+Mobile No	Mobile_No__c
+PART 5 — CREATE APEX CONTROLLER
+STEP 1 — OPEN APEX CLASSES
+
+Search:
+
+Apex Classes
+
+Click:
+
+New
+STEP 2 — CLASS NAME
+StudentController
+STEP 3 — PASTE THIS CODE
+public class StudentController {
+
+    // -----------------------------------------
+    // Object used for form data
+    // -----------------------------------------
+    public Student__c stu {get; set;}
+
+    // -----------------------------------------
+    // List to display all student records
+    // -----------------------------------------
+    public List<Student__c> studentList {get; set;}
+
+    // -----------------------------------------
+    // Boolean variable for Edit mode
+    // false = Insert
+    // true = Update
+    // -----------------------------------------
+    public Boolean isEdit {get; set;}
+
+    // -----------------------------------------
+    // Constructor
+    // Automatically runs when page loads
+    // -----------------------------------------
+    public StudentController() {
+
+        // Create empty object
+        stu = new Student__c();
+
+        // Initially not in edit mode
+        isEdit = false;
+
+        // Load all student records
+        loadStudents();
+    }
+
+    // -----------------------------------------
+    // Method to load all student records
+    // -----------------------------------------
+    public void loadStudents() {
+
+        studentList = [
+
+            SELECT Id,
+                   Name,
+                   Roll_No__c,
+                   Class__c,
+                   Mobile_No__c
+
+            FROM Student__c
+
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    // -----------------------------------------
+    // Save OR Update Student
+    // -----------------------------------------
+    public PageReference saveStudent() {
+
+        // Insert record
+        if(isEdit == false) {
+
+            insert stu;
+
+        }
+
+        // Update record
+        else {
+
+            update stu;
+
+            isEdit = false;
+        }
+
+        // Clear form after save
+        stu = new Student__c();
+
+        // Reload table
+        loadStudents();
+
+        return null;
+    }
+
+    // -----------------------------------------
+    // Edit Student
+    // -----------------------------------------
+    public PageReference editStudent() {
+
+        // Get student Id from URL
+        String studentId = ApexPages.currentPage()
+                            .getParameters()
+                            .get('editId');
+
+        // Fetch selected student
+        stu = [
+
+            SELECT Id,
+                   Name,
+                   Roll_No__c,
+                   Class__c,
+                   Mobile_No__c
+
+            FROM Student__c
+
+            WHERE Id = :studentId
+        ];
+
+        // Enable edit mode
+        isEdit = true;
+
+        return null;
+    }
+
+    // -----------------------------------------
+    // Delete Student
+    // -----------------------------------------
+    public PageReference deleteStudent() {
+
+        // Get student Id from URL
+        String studentId = ApexPages.currentPage()
+                            .getParameters()
+                            .get('delId');
+
+        // Find record to delete
+        Student__c s = [
+
+            SELECT Id
+
+            FROM Student__c
+
+            WHERE Id = :studentId
+        ];
+
+        // Delete record
+        delete s;
+
+        // Reload records
+        loadStudents();
+
+        return null;
+    }
+
+    // -----------------------------------------
+    // Cancel Edit
+    // -----------------------------------------
+    public PageReference cancelEdit() {
+
+        // Clear form
+        stu = new Student__c();
+
+        // Disable edit mode
+        isEdit = false;
+
+        return null;
+    }
+}
+EXPLANATION OF CODE
+VARIABLES
+Variable	Purpose
+stu	Store single student
+studentList	Store all students
+isEdit	Check update mode
+METHODS
+Method	Purpose
+loadStudents()	Fetch all records
+saveStudent()	Insert/update
+editStudent()	Load selected record
+deleteStudent()	Delete record
+cancelEdit()	Reset form
+PART 6 — SAVE CLASS
+
+Click:
+
+Save
+PART 7 — CREATE VISUALFORCE PAGE
+STEP 1 — OPEN VISUALFORCE PAGES
+
+Search:
+
+Visualforce Pages
+
+Click:
+
+New
+STEP 2 — PAGE NAME
+StudentPage
+STEP 3 — DELETE DEFAULT CODE
+
+Paste this FULL code:
+
+<apex:page controller="StudentController">
+
+    <apex:form>
+
+        <!-- Page Heading -->
+        <apex:pageBlock title="Student Record Management System">
+
+            <!-- ========================= -->
+            <!-- STUDENT FORM -->
+            <!-- ========================= -->
+
+            <apex:pageBlockSection columns="1">
+
+                <!-- Student Name -->
+                <apex:inputText
+                    value="{!stu.Name}"
+                    label="Student Name"/>
+
+                <!-- Roll Number -->
+                <apex:inputText
+                    value="{!stu.Roll_No__c}"
+                    label="Roll No"/>
+
+                <!-- Class -->
+                <apex:inputText
+                    value="{!stu.Class__c}"
+                    label="Class"/>
+
+                <!-- Mobile Number -->
+                <apex:inputText
+                    value="{!stu.Mobile_No__c}"
+                    label="Mobile No"/>
+
+            </apex:pageBlockSection>
+
+            <!-- ========================= -->
+            <!-- BUTTONS -->
+            <!-- ========================= -->
+
+            <apex:pageBlockButtons>
+
+                <!-- Save Button -->
+                <apex:commandButton
+                    value="Save"
+                    action="{!saveStudent}"/>
+
+                <!-- Cancel Button -->
+                <apex:commandButton
+                    value="Cancel"
+                    action="{!cancelEdit}"
+                    rendered="{!isEdit}"/>
+
+            </apex:pageBlockButtons>
+
+        </apex:pageBlock>
+
+        <br/>
+
+        <!-- ========================= -->
+        <!-- STUDENT RECORD TABLE -->
+        <!-- ========================= -->
+
+        <apex:pageBlock title="Student Records">
+
+            <apex:pageBlockTable
+                value="{!studentList}"
+                var="s">
+
+                <!-- Student Name -->
+                <apex:column
+                    value="{!s.Name}"
+                    headerValue="Student Name"/>
+
+                <!-- Roll Number -->
+                <apex:column
+                    value="{!s.Roll_No__c}"
+                    headerValue="Roll No"/>
+
+                <!-- Class -->
+                <apex:column
+                    value="{!s.Class__c}"
+                    headerValue="Class"/>
+
+                <!-- Mobile Number -->
+                <apex:column
+                    value="{!s.Mobile_No__c}"
+                    headerValue="Mobile No"/>
+
+                <!-- EDIT BUTTON -->
+                <apex:column headerValue="Edit">
+
+                    <apex:commandLink
+                        value="Edit"
+                        action="{!editStudent}">
+
+                        <apex:param
+                            name="editId"
+                            value="{!s.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+                <!-- DELETE BUTTON -->
+                <apex:column headerValue="Delete">
+
+                    <apex:commandLink
+                        value="Delete"
+                        action="{!deleteStudent}">
+
+                        <apex:param
+                            name="delId"
+                            value="{!s.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+PART 8 — SAVE PAGE
+
+Click:
+
+Save
+PART 9 — RUN APPLICATION
+
+Click:
+
+Preview

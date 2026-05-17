@@ -1,0 +1,22 @@
+Sender Instance
+echo "Secure File Transfer Practical" > file.txt
+
+ssh-keygen
+
+cat ~/.ssh/id_rsa.pub
+
+scp file.txt ubuntu@PRIVATE_IP:/home/ubuntu/
+Receiver Instance
+sudo apt update
+
+sudo apt install openssh-server -y
+
+sudo systemctl start ssh
+
+nano ~/.ssh/authorized_keys
+
+ls
+
+cat file.txt
+
+chmod 600 file.txt

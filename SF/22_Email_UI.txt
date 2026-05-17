@@ -1,0 +1,234 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login using Developer Edition account.
+
+PART 2 — CREATE APEX CLASS
+STEP 1 — OPEN APEX CLASSES
+
+Search:
+
+Apex Classes
+
+Click:
+
+New
+STEP 2 — CLASS NAME
+EmailController
+STEP 3 — PASTE THIS CODE
+public class EmailController {
+
+    // -----------------------------------------
+    // FORM VARIABLES
+    // -----------------------------------------
+
+    public String toEmail {get; set;}
+    public String subject {get; set;}
+    public String body {get; set;}
+
+    // File Upload
+    public Blob fileBody {get; set;}
+    public String fileName {get; set;}
+
+    // -----------------------------------------
+    // SEND EMAIL METHOD
+    // -----------------------------------------
+
+    public PageReference sendEmail() {
+
+        try {
+
+            // -----------------------------------------
+            // VALIDATE EMAIL
+            // -----------------------------------------
+
+            if(
+                toEmail == null ||
+                !toEmail.contains('@')
+            ) {
+
+                ApexPages.addMessage(
+                    new ApexPages.Message(
+                        ApexPages.Severity.ERROR,
+                        'Invalid Email Address'
+                    )
+                );
+
+                return null;
+            }
+
+            // -----------------------------------------
+            // CREATE EMAIL OBJECT
+            // -----------------------------------------
+
+            Messaging.SingleEmailMessage mail =
+                new Messaging.SingleEmailMessage();
+
+            // Recipient
+            mail.setToAddresses(
+                new String[] {toEmail}
+            );
+
+            // Subject
+            mail.setSubject(subject);
+
+            // Body
+            mail.setPlainTextBody(body);
+
+            // -----------------------------------------
+            // ATTACH FILE IF PROVIDED
+            // -----------------------------------------
+
+            if(fileBody != null) {
+
+                Messaging.EmailFileAttachment attachment =
+                    new Messaging.EmailFileAttachment();
+
+                attachment.setFileName(fileName);
+
+                attachment.setBody(fileBody);
+
+                mail.setFileAttachments(
+                    new Messaging.EmailFileAttachment[] {
+                        attachment
+                    }
+                );
+            }
+
+            // -----------------------------------------
+            // SEND EMAIL
+            // -----------------------------------------
+
+            Messaging.sendEmail(
+                new Messaging.SingleEmailMessage[] {mail}
+            );
+
+            // Success Message
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.CONFIRM,
+                    'Email Sent Successfully'
+                )
+            );
+
+            // Clear form
+            toEmail = '';
+            subject = '';
+            body = '';
+
+        }
+
+        catch(Exception e) {
+
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.ERROR,
+                    e.getMessage()
+                )
+            );
+        }
+
+        return null;
+    }
+}
+STEP 4 — SAVE CLASS
+
+Click:
+
+Save
+PART 3 — CREATE VISUALFORCE PAGE
+STEP 1 — OPEN VISUALFORCE PAGES
+
+Search:
+
+Visualforce Pages
+
+Click:
+
+New
+STEP 2 — PAGE NAME
+EmailPage
+STEP 3 — PASTE VISUALFORCE CODE
+COMMENTED CODE
+<!--
+<apex:page controller="EmailController">
+
+    <apex:form enctype="multipart/form-data">
+
+        
+        <apex:pageMessages />
+
+        
+        <apex:pageBlock title="Email Notification System">
+
+            
+
+            <apex:pageBlockSection columns="1">
+
+                
+                <apex:inputText
+                    value="{!toEmail}"
+                    label="Recipient Email"/>
+
+                
+                <apex:inputText
+                    value="{!subject}"
+                    label="Subject"/>
+
+                
+                <apex:inputTextarea
+                    value="{!body}"
+                    label="Message Body"
+                    rows="5"/>
+
+                
+                <apex:inputFile
+                    value="{!fileBody}"
+                    filename="{!fileName}"/>
+
+            </apex:pageBlockSection>
+
+            
+
+            <apex:pageBlockButtons>
+
+                
+                <apex:commandButton
+                    value="Send Email"
+                    action="{!sendEmail}"/>
+
+            </apex:pageBlockButtons>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+-->
+IMPORTANT
+
+To RUN application:
+
+Remove:
+
+<!--
+
+and remove:
+
+-->
+
+Then save page.
+
+STEP 4 — SAVE PAGE
+
+Click:
+
+Save
+PART 4 — RUN APPLICATION
+
+Click:
+
+Preview

@@ -1,0 +1,397 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login with Developer Edition account.
+
+PART 2 — CREATE STUDENT OBJECT
+STEP 1 — OPEN OBJECT MANAGER
+
+Go to:
+
+Setup → Object Manager
+STEP 2 — CREATE CUSTOM OBJECT
+
+Click:
+
+Create → Custom Object
+
+Fill:
+
+Field	Value
+Label	Student
+Plural Label	Students
+Object Name	Student
+Record Name	Student Name
+Data Type	Text
+
+Tick:
+✅ Allow Reports
+✅ Allow Activities
+
+Click:
+
+Save
+PART 3 — CREATE STUDENT FIELDS
+
+Go to:
+
+Student → Fields & Relationships → New
+FIELD 1 — Roll Number
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Roll Number
+Length	10
+Decimal Places	0
+
+Save.
+
+FIELD 2 — Email
+
+Select:
+
+Email
+
+Field Label:
+
+Email
+
+Save.
+
+FIELD 3 — Marks
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Marks
+Length	5
+Decimal Places	2
+
+Save.
+
+PART 4 — STUDENT VALIDATION RULES
+
+Go to:
+
+Student → Validation Rules → New
+VALIDATION 1 — Student Name
+
+Rule Name:
+
+Student_Name_Validation
+
+Formula:
+
+ISBLANK(Name)
+
+Error Message:
+
+Student Name cannot be blank.
+
+Save.
+
+VALIDATION 2 — Roll Number
+
+Rule Name:
+
+Roll_Number_Validation
+
+Formula:
+
+Roll_Number__c <= 0
+
+Error Message:
+
+Roll Number must be greater than 0.
+
+Save.
+
+VALIDATION 3 — Marks
+
+Rule Name:
+
+Marks_Validation
+
+Formula:
+
+OR(
+    Marks__c < 0,
+    Marks__c > 100
+)
+
+Error Message:
+
+Marks should be between 0 and 100.
+
+Save.
+
+EMAIL VALIDATION
+
+No custom rule needed because:
+
+Email field automatically validates format
+PART 5 — CREATE FACULTY OBJECT
+STEP 1 — CREATE OBJECT
+
+Go to:
+
+Object Manager → Create → Custom Object
+
+Fill:
+
+Field	Value
+Label	Faculty
+Plural Label	Faculties
+Object Name	Faculty
+Record Name	Faculty Name
+Data Type	Text
+
+Tick:
+✅ Allow Reports
+✅ Allow Activities
+
+Click Save.
+
+PART 6 — CREATE FACULTY FIELDS
+
+Go to:
+
+Faculty → Fields & Relationships → New
+FIELD 1 — Faculty ID
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Faculty ID
+Length	10
+Decimal Places	0
+Unique	✅
+
+Save.
+
+FIELD 2 — Salary
+
+Select:
+
+Currency
+
+Fill:
+
+Property	Value
+Field Label	Salary
+Length	16
+Decimal Places	2
+
+Save.
+
+FIELD 3 — Department
+
+Select:
+
+Picklist
+
+Enter values:
+
+Computer
+Mechanical
+Civil
+Electronics
+IT
+Science
+Commerce
+
+Save.
+
+FIELD 4 — Joining Date
+
+Select:
+
+Date
+
+Field Label:
+
+Joining Date
+
+Save.
+
+PART 7 — FACULTY VALIDATION RULES
+
+Go to:
+
+Faculty → Validation Rules → New
+VALIDATION 1 — Faculty Name
+
+Rule Name:
+
+Faculty_Name_Validation
+
+Formula:
+
+OR(
+    ISBLANK(Name),
+    LEN(Name) < 3
+)
+
+Error Message:
+
+Faculty Name must contain at least 3 characters.
+
+Save.
+
+VALIDATION 2 — Faculty ID
+
+Rule Name:
+
+Faculty_ID_Validation
+
+Formula:
+
+Faculty_ID__c <= 0
+
+Error Message:
+
+Faculty ID must be greater than 0.
+
+Save.
+
+VALIDATION 3 — Salary
+
+Rule Name:
+
+Salary_Validation
+
+Formula:
+
+OR(
+    Salary__c <= 10000,
+    Salary__c >= 500000
+)
+
+Error Message:
+
+Salary must be between 10,000 and 500,000.
+
+Save.
+
+VALIDATION 4 — Department
+
+Rule Name:
+
+Department_Validation
+
+Formula:
+
+ISBLANK(TEXT(Department__c))
+
+Error Message:
+
+Please select a department.
+
+Save.
+
+VALIDATION 5 — Joining Date
+
+Rule Name:
+
+Joining_Date_Validation
+
+Formula:
+
+Joining_Date__c > TODAY()
+
+Error Message:
+
+Joining Date cannot be a future date.
+
+Save.
+
+PART 8 — CREATE TABS
+
+Go to:
+
+Setup → Tabs
+
+Under:
+
+Custom Object Tabs
+
+Create tabs for:
+
+Student
+Faculty
+
+Choose any icon/color.
+
+Save.
+
+PART 9 — CREATE LIGHTNING APP
+STEP 1 — OPEN APP MANAGER
+
+Search:
+
+App Manager
+STEP 2 — NEW LIGHTNING APP
+
+Click:
+
+New Lightning App
+STEP 3 — APP DETAILS
+Field	Value
+App Name	College Management App
+Developer Name	College_Management_App
+
+Click:
+
+Next
+STEP 4 — BRANDING
+
+Keep default.
+
+Click:
+
+Next
+STEP 5 — UTILITY ITEMS
+
+Skip.
+
+Click:
+
+Next
+STEP 6 — NAVIGATION ITEMS
+
+Move to Selected Items:
+
+✅ Home
+✅ Students
+✅ Faculties
+✅ Reports
+✅ Dashboards
+
+Click:
+
+Next
+STEP 7 — ASSIGN PROFILE
+
+Select:
+
+System Administrator
+
+Click:
+
+Save & Finish

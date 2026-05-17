@@ -1,0 +1,221 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login using Developer Edition account.
+
+PART 2 — OPEN DEVELOPER CONSOLE
+Click ⚙️
+Click:
+Developer Console
+PART 3 — CREATE APEX CLASS
+STEP 1 — CREATE CLASS
+
+Go to:
+
+File → New → Apex Class
+
+Class Name:
+
+EmailNotification
+
+Click:
+
+OK
+PART 4 — EMAIL PROGRAM WITHOUT ATTACHMENT
+
+Paste this code:
+
+public class EmailNotification {
+
+    // -----------------------------------------
+    // SEND EMAIL WITHOUT ATTACHMENT
+    // -----------------------------------------
+    public static void sendSimpleEmail() {
+
+        // Create email object
+        Messaging.SingleEmailMessage mail =
+            new Messaging.SingleEmailMessage();
+
+        // Recipient email address
+        mail.setToAddresses(
+            new String[] {'yourgmail@gmail.com'}
+        );
+
+        // Email subject
+        mail.setSubject(
+            'Salesforce Email Notification'
+        );
+
+        // Email body
+        mail.setPlainTextBody(
+            'Hello,\n\n' +
+            'This email is sent using Salesforce Apex.\n\n' +
+            'Thank You.'
+        );
+
+        // Send email
+        Messaging.sendEmail(
+            new Messaging.SingleEmailMessage[] {mail}
+        );
+
+        System.debug('Email Sent Successfully');
+    }
+}
+IMPORTANT
+
+Replace:
+
+yourgmail@gmail.com
+
+with YOUR real Gmail address.
+
+Example:
+
+abc@gmail.com
+STEP 2 — SAVE CLASS
+
+Press:
+
+Ctrl + S
+PART 5 — RUN EMAIL PROGRAM
+STEP 1 — OPEN EXECUTE ANONYMOUS WINDOW
+
+Go to:
+
+Debug → Open Execute Anonymous Window
+
+Shortcut:
+
+Ctrl + E
+STEP 2 — EXECUTE CODE
+
+Paste:
+
+EmailNotification.sendSimpleEmail();
+
+Click:
+
+Execute
+RESULT
+
+You will receive email in Gmail inbox.
+
+PART 6 — EMAIL PROGRAM WITH ATTACHMENT
+
+Now update class.
+
+Replace old code with this FULL code:
+
+public class EmailNotification {
+
+    // -----------------------------------------
+    // SEND EMAIL WITHOUT ATTACHMENT
+    // -----------------------------------------
+    public static void sendSimpleEmail() {
+
+        // Create email object
+        Messaging.SingleEmailMessage mail =
+            new Messaging.SingleEmailMessage();
+
+        // Recipient
+        mail.setToAddresses(
+            new String[] {'yourgmail@gmail.com'}
+        );
+
+        // Subject
+        mail.setSubject(
+            'Salesforce Email Notification'
+        );
+
+        // Body
+        mail.setPlainTextBody(
+            'Hello,\n\n' +
+            'This email is sent using Salesforce Apex.\n\n' +
+            'Thank You.'
+        );
+
+        // Send email
+        Messaging.sendEmail(
+            new Messaging.SingleEmailMessage[] {mail}
+        );
+
+        System.debug('Email Sent Successfully');
+    }
+
+    // -----------------------------------------
+    // SEND EMAIL WITH ATTACHMENT
+    // -----------------------------------------
+    public static void sendEmailWithAttachment() {
+
+        // Create email object
+        Messaging.SingleEmailMessage mail =
+            new Messaging.SingleEmailMessage();
+
+        // Recipient
+        mail.setToAddresses(
+            new String[] {'yourgmail@gmail.com'}
+        );
+
+        // Subject
+        mail.setSubject(
+            'Salesforce Email With Attachment'
+        );
+
+        // Body
+        mail.setPlainTextBody(
+            'Hello,\n\n' +
+            'Please find attached file.\n\n' +
+            'Thank You.'
+        );
+
+        // -----------------------------------------
+        // CREATE ATTACHMENT
+        // -----------------------------------------
+
+        Messaging.EmailFileAttachment attachment =
+            new Messaging.EmailFileAttachment();
+
+        // File name
+        attachment.setFileName('SampleFile.txt');
+
+        // File content
+        attachment.setBody(
+            Blob.valueOf(
+                'This is sample attachment from Salesforce Apex.'
+            )
+        );
+
+        // Attach file
+        mail.setFileAttachments(
+            new Messaging.EmailFileAttachment[] {attachment}
+        );
+
+        // Send email
+        Messaging.sendEmail(
+            new Messaging.SingleEmailMessage[] {mail}
+        );
+
+        System.debug(
+            'Email With Attachment Sent Successfully'
+        );
+    }
+}
+SAVE CLASS
+
+Press:
+
+Ctrl + S
+PART 7 — RUN EMAIL WITH ATTACHMENT
+
+Open Execute Anonymous Window.
+
+Paste:
+
+EmailNotification.sendEmailWithAttachment();
+
+Click:
+
+Execute

@@ -1,0 +1,315 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login with Developer Edition account.
+
+PART 2 — CREATE CUSTOM OBJECT
+STEP 1 — OPEN SETUP
+Click ⚙️
+Click:
+Setup
+STEP 2 — OPEN OBJECT MANAGER
+
+Search:
+
+Object Manager
+STEP 3 — CREATE CUSTOM OBJECT
+
+Click:
+
+Create → Custom Object
+
+Fill:
+
+Field	Value
+Label	Employee
+Plural Label	Employees
+Object Name	Employee
+Record Name	Employee Name
+Data Type	Text
+
+Tick:
+✅ Allow Reports
+✅ Allow Activities
+
+Click:
+
+Save
+
+Salesforce creates:
+
+Employee__c
+PART 3 — CREATE FIELDS
+
+Go to:
+
+Employee → Fields & Relationships → New
+FIELD 1 — Employee ID
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Emp ID
+Length	10
+Decimal Places	0
+
+Save.
+
+FIELD 2 — Email
+
+Select:
+
+Email
+
+Field Label:
+
+Email
+
+Save.
+
+FIELD 3 — Birth Date
+
+Select:
+
+Date
+
+Field Label:
+
+Birth Date
+
+Save.
+
+FIELD 4 — Department
+
+Select:
+
+Text
+
+Fill:
+
+Property	Value
+Field Label	Department
+Length	100
+
+Save.
+
+IMPORTANT NOTE
+
+Employee Name already exists automatically as:
+
+Name
+PART 4 — VERIFY API NAMES
+Field	API Name
+Employee Name	Name
+Emp ID	Emp_ID__c
+Email	Email__c
+Birth Date	Birth_Date__c
+Department	Department__c
+PART 5 — CREATE APEX CLASS
+STEP 1 — OPEN DEVELOPER CONSOLE
+
+Click:
+
+Gear Icon → Developer Console
+STEP 2 — CREATE CLASS
+
+Go to:
+
+File → New → Apex Class
+
+Class Name:
+
+EmployeeManagement
+
+Click:
+
+OK
+STEP 3 — PASTE THIS CODE
+public class EmployeeManagement {
+
+    // -----------------------------------------
+    // INSERT EMPLOYEE
+    // -----------------------------------------
+    public static void addEmployee(
+        Integer empId,
+        String empName,
+        String email,
+        Date birthDate,
+        String department
+    ) {
+
+        // Create employee object
+        Employee__c emp = new Employee__c();
+
+        // Assign values
+        emp.Emp_ID__c = empId;
+        emp.Name = empName;
+        emp.Email__c = email;
+        emp.Birth_Date__c = birthDate;
+        emp.Department__c = department;
+
+        // Insert record
+        insert emp;
+
+        System.debug('Employee Added Successfully');
+    }
+
+    // -----------------------------------------
+    // VIEW EMPLOYEES
+    // -----------------------------------------
+    public static void viewEmployees() {
+
+        // Fetch all employees
+        List<Employee__c> empList = [
+
+            SELECT Id,
+                   Name,
+                   Emp_ID__c,
+                   Email__c,
+                   Birth_Date__c,
+                   Department__c
+
+            FROM Employee__c
+        ];
+
+        System.debug('===== EMPLOYEE RECORDS =====');
+
+        // Display records
+        for(Employee__c e : empList) {
+
+            System.debug(
+                'Emp ID: ' + e.Emp_ID__c +
+                ' | Name: ' + e.Name +
+                ' | Email: ' + e.Email__c +
+                ' | Birth Date: ' + e.Birth_Date__c +
+                ' | Department: ' + e.Department__c
+            );
+        }
+    }
+
+    // -----------------------------------------
+    // UPDATE EMPLOYEE
+    // -----------------------------------------
+    public static void updateEmployee(
+        Integer empId,
+        String newDepartment
+    ) {
+
+        // Find employee
+        Employee__c emp = [
+
+            SELECT Id,
+                   Department__c
+
+            FROM Employee__c
+
+            WHERE Emp_ID__c = :empId
+
+            LIMIT 1
+        ];
+
+        // Update department
+        emp.Department__c = newDepartment;
+
+        // Save update
+        update emp;
+
+        System.debug('Employee Updated Successfully');
+    }
+
+    // -----------------------------------------
+    // DELETE EMPLOYEE
+    // -----------------------------------------
+    public static void deleteEmployee(Integer empId) {
+
+        // Find employee
+        Employee__c emp = [
+
+            SELECT Id
+
+            FROM Employee__c
+
+            WHERE Emp_ID__c = :empId
+
+            LIMIT 1
+        ];
+
+        // Delete employee
+        delete emp;
+
+        System.debug('Employee Deleted Successfully');
+    }
+}
+STEP 4 — SAVE CLASS
+
+Press:
+
+Ctrl + S
+
+or click:
+
+Save
+PART 6 — EXECUTE PROGRAM (MENU STYLE)
+STEP 1 — OPEN EXECUTE ANONYMOUS WINDOW
+
+Go to:
+
+Debug → Open Execute Anonymous Window
+
+Shortcut:
+
+Ctrl + E
+OPTION 1 — ADD EMPLOYEE
+
+Paste:
+
+EmployeeManagement.addEmployee(
+    101,
+    'Rahul Sharma',
+    'rahul@gmail.com',
+    Date.newInstance(2000,5,10),
+    'IT'
+);
+
+Click:
+
+Execute
+OPTION 2 — VIEW EMPLOYEES
+
+Paste:
+
+EmployeeManagement.viewEmployees();
+
+Click Execute.
+
+Open:
+
+Logs
+
+You will see employee records.
+
+OPTION 3 — UPDATE EMPLOYEE
+
+Paste:
+
+EmployeeManagement.updateEmployee(
+    101,
+    'HR'
+);
+
+Execute.
+
+OPTION 4 — DELETE EMPLOYEE
+
+Paste:
+
+EmployeeManagement.deleteEmployee(101);
+
+Execute.

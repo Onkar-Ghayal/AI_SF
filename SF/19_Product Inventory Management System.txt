@@ -1,0 +1,413 @@
+PART 1 — LOGIN TO SALESFORCE
+
+Open:
+
+Salesforce Login
+
+Login with Developer Edition account.
+
+PART 2 — CREATE CUSTOM OBJECT
+STEP 1 — OPEN SETUP
+Click ⚙️
+Click:
+Setup
+STEP 2 — OPEN OBJECT MANAGER
+
+Search:
+
+Object Manager
+STEP 3 — CREATE CUSTOM OBJECT
+
+Click:
+
+Create → Custom Object
+
+Fill:
+
+Field	Value
+Label	Product
+Plural Label	Products
+Object Name	Product
+Record Name	Product Name
+Data Type	Text
+
+Tick:
+✅ Allow Reports
+✅ Allow Activities
+
+Click:
+
+Save
+
+Salesforce creates:
+
+Product__c
+PART 3 — CREATE FIELDS
+
+Go to:
+
+Product → Fields & Relationships → New
+FIELD 1 — Serial No
+
+Select:
+
+Number
+
+Fill:
+
+Property	Value
+Field Label	Serial No
+Length	10
+Decimal Places	0
+
+Save.
+
+FIELD 2 — Manufacture Date
+
+Select:
+
+Date
+
+Field Label:
+
+Manufacture Date
+
+Save.
+
+FIELD 3 — Expiry Date
+
+Select:
+
+Date
+
+Field Label:
+
+Expiry Date
+
+Save.
+
+IMPORTANT NOTE
+
+Product Name already exists automatically as:
+
+Name
+PART 4 — VERIFY API NAMES
+Field	API Name
+Product Name	Name
+Serial No	Serial_No__c
+Manufacture Date	Manufacture_Date__c
+Expiry Date	Expiry_Date__c
+PART 5 — CREATE APEX CONTROLLER
+STEP 1 — OPEN APEX CLASSES
+
+Search:
+
+Apex Classes
+
+Click:
+
+New
+STEP 2 — CLASS NAME
+ProductController
+STEP 3 — PASTE THIS CODE
+public class ProductController {
+
+    // Product form object
+    public Product__c pro {get; set;}
+
+    // Product list
+    public List<Product__c> productList {get; set;}
+
+    // Edit mode
+    public Boolean isEdit {get; set;}
+
+    // Constructor
+    public ProductController() {
+
+        // Create empty product object
+        pro = new Product__c();
+
+        // Initially insert mode
+        isEdit = false;
+
+        // Load records
+        loadProducts();
+    }
+
+    // Load all products
+    public void loadProducts() {
+
+        productList = [
+
+            SELECT Id,
+                   Name,
+                   Serial_No__c,
+                   Manufacture_Date__c,
+                   Expiry_Date__c
+
+            FROM Product__c
+
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    // Save or Update
+    public PageReference saveProduct() {
+
+        // Insert product
+        if(isEdit == false) {
+
+            insert pro;
+
+        }
+
+        // Update product
+        else {
+
+            update pro;
+
+            isEdit = false;
+        }
+
+        // Clear form
+        pro = new Product__c();
+
+        // Reload records
+        loadProducts();
+
+        return null;
+    }
+
+    // Edit Product
+    public PageReference editProduct() {
+
+        // Get Id from URL
+        String productId = ApexPages.currentPage()
+                            .getParameters()
+                            .get('editId');
+
+        // Fetch selected product
+        pro = [
+
+            SELECT Id,
+                   Name,
+                   Serial_No__c,
+                   Manufacture_Date__c,
+                   Expiry_Date__c
+
+            FROM Product__c
+
+            WHERE Id = :productId
+        ];
+
+        // Enable edit mode
+        isEdit = true;
+
+        return null;
+    }
+
+    // Delete Product
+    public PageReference deleteProduct() {
+
+        // Get Id from URL
+        String productId = ApexPages.currentPage()
+                            .getParameters()
+                            .get('delId');
+
+        // Find record
+        Product__c p = [
+
+            SELECT Id
+
+            FROM Product__c
+
+            WHERE Id = :productId
+        ];
+
+        // Delete record
+        delete p;
+
+        // Reload table
+        loadProducts();
+
+        return null;
+    }
+
+    // Cancel Edit
+    public PageReference cancelEdit() {
+
+        // Clear form
+        pro = new Product__c();
+
+        // Disable edit mode
+        isEdit = false;
+
+        return null;
+    }
+}
+
+Click:
+
+Save
+PART 6 — CREATE VISUALFORCE PAGE
+STEP 1 — OPEN VISUALFORCE PAGES
+
+Search:
+
+Visualforce Pages
+
+Click:
+
+New
+STEP 2 — PAGE NAME
+ProductPage
+STEP 3 — PASTE COMMENTED VISUALFORCE CODE
+<!--
+<apex:page controller="ProductController">
+
+    <apex:form>
+
+        
+        <apex:pageBlock title="Product Inventory Management System">
+
+            
+
+            <apex:pageBlockSection columns="1">
+
+                
+                <apex:inputText
+                    value="{!pro.Name}"
+                    label="Product Name"/>
+
+                
+                <apex:inputText
+                    value="{!pro.Serial_No__c}"
+                    label="Serial No"/>
+
+                
+                <apex:inputText
+                    value="{!pro.Manufacture_Date__c}"
+                    label="Manufacture Date"/>
+
+                
+                <apex:inputText
+                    value="{!pro.Expiry_Date__c}"
+                    label="Expiry Date"/>
+
+            </apex:pageBlockSection>
+
+            
+
+            <apex:pageBlockButtons>
+
+                
+                <apex:commandButton
+                    value="Save"
+                    action="{!saveProduct}"/>
+
+                
+                <apex:commandButton
+                    value="Cancel"
+                    action="{!cancelEdit}"
+                    rendered="{!isEdit}"/>
+
+            </apex:pageBlockButtons>
+
+        </apex:pageBlock>
+
+        <br/>
+
+        
+
+        <apex:pageBlock title="Product Records">
+
+            <apex:pageBlockTable
+                value="{!productList}"
+                var="p">
+
+                
+                <apex:column
+                    value="{!p.Name}"
+                    headerValue="Product Name"/>
+
+                
+                <apex:column
+                    value="{!p.Serial_No__c}"
+                    headerValue="Serial No"/>
+
+                
+                <apex:column
+                    value="{!p.Manufacture_Date__c}"
+                    headerValue="Manufacture Date"/>
+
+                
+                <apex:column
+                    value="{!p.Expiry_Date__c}"
+                    headerValue="Expiry Date"/>
+
+                
+
+                <apex:column headerValue="Edit">
+
+                    <apex:commandLink
+                        value="Edit"
+                        action="{!editProduct}">
+
+                        <apex:param
+                            name="editId"
+                            value="{!p.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+                
+
+                <apex:column headerValue="Delete">
+
+                    <apex:commandLink
+                        value="Delete"
+                        action="{!deleteProduct}">
+
+                        <apex:param
+                            name="delId"
+                            value="{!p.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+-->
+IMPORTANT
+
+The above code is fully commented.
+
+To RUN application:
+
+Remove:
+
+<!--
+
+and remove:
+
+-->
+
+Then save page.
+
+PART 7 — SAVE PAGE
+
+Click:
+
+Save
+PART 8 — RUN APPLICATION
+
+Click:
+
+Preview
